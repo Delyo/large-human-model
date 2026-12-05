@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Large Human Model (LHM) — Shannon's 1951 Prediction Experiment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="page-frame" class="page-frame">
+    <header class="masthead">
+      <div class="masthead-left">
+        <div class="lab-plate">LHM · BELL LABS ARCHIVE · EST. 1951</div>
+        <h1 class="site-title">Large Human Model</h1>
+        <p class="site-tagline">
+          &ldquo;86 billion neurons. Zero GPUs. Pre-trained on childhood and too many books.&rdquo;
+        </p>
+      </div>
+      <div class="masthead-right">
+        <button id="new-game-btn" class="btn-outline" type="button" hidden>
+          New Game
+        </button>
+        <button
+          id="intro-open-btn"
+          class="bookmark-btn"
+          type="button"
+          title="About the 1951 Experiment"
+          aria-label="Open experiment guide"
+        >
+          <span class="bookmark-ribbon" aria-hidden="true">?</span>
+          <span class="bookmark-label">1951 Notes</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Page 1: Pre-Game Genre Setup View -->
+    <section id="setup-view" class="setup-view" aria-label="Choose a literary genre to start">
+      <div class="setup-card">
+        <div class="lab-plate">NEW EXPERIMENT · SELECT A VOLUME</div>
+        <h2 class="setup-heading">Choose Your Literary Shelf</h2>
+        <p class="setup-subtitle">
+          Pick a genre to draw a hidden passage from Project Gutenberg and begin predicting.
+        </p>
+
+        <div id="genre-grid" class="genre-grid"></div>
+
+        <div class="setup-actions">
+          <button id="resume-game-btn" class="btn-ghost" type="button" hidden>
+            &larr; Resume Current Passage
+          </button>
+        </div>
+      </div>
+
+      <div class="scoreboard-card" aria-label="Entropy scoreboard and model benchmarks">
+        <div class="scoreboard-header">
+          <div>
+            <div class="lab-plate">BENCHMARK SCOREBOARD · LOWER BITS/CHAR WINS</div>
+            <h2 class="setup-heading">Human vs. Historic Models</h2>
+          </div>
+          <button id="clear-scores-btn" class="btn-ghost" type="button" hidden>
+            Clear Scores
+          </button>
+        </div>
+
+        <p id="challenge-banner" class="challenge-banner"></p>
+
+        <ol id="scoreboard-list" class="scoreboard-list"></ol>
+
+        <p class="scoreboard-note">
+          Complete a full passage (without revealing early) to record your score on the board.
+        </p>
+      </div>
+    </section>
+
+    <!-- Page 2: Focused Game View -->
+    <main id="game-view" class="desk-layout" hidden>
+      <!-- Left Column: Hardcover Book Folio -->
+      <section class="book-folio" aria-label="Book passage prediction">
+        <div id="book-page" class="book-page" aria-live="polite">
+          <div id="passage-loading" class="passage-loading">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="loading-status-text">Querying Project Gutenberg…</span>
+          </div>
+          <p id="passage-display" class="passage-display" hidden></p>
+        </div>
+
+        <div class="page-subbar">
+          <div id="status-line" class="status-line" aria-live="polite">
+            Type A–Z or Space to predict the next character.
+          </div>
+          <span id="progress-counter" class="progress-counter" aria-label="Completed characters">0 / 0</span>
+        </div>
+
+        <!-- 27-Symbol Typewriter Bank -->
+        <section id="keyboard-section" class="typewriter-bank" aria-label="27-symbol prediction bank">
+          <div class="keyboard-rows" id="keyboard-rows"></div>
+          <div class="keyboard-hint">
+            <span>27-symbol alphabet: A–Z + SPACE</span>
+            <span>Punctuation auto-reveals (0 guesses)</span>
+          </div>
+        </section>
+
+        <!-- Progressive Literary Hint Ladder -->
+        <section id="hints-section" class="hint-ladder" aria-label="Progressive literary hints">
+          <div class="hint-ladder-header">
+            <h2 class="section-heading">Literary Hint Ladder</h2>
+            <div class="hint-actions">
+              <button id="unseal-hint-btn" class="btn-outline" type="button">
+                Unseal Hint I
+              </button>
+              <button id="forfeit-btn" class="btn-ghost" type="button">
+                Reveal Book &amp; Passage
+              </button>
+            </div>
+          </div>
+          <ol class="hint-slips" id="hint-slips">
+            <li class="hint-slip locked" data-step="1">
+              <span class="slip-index">Hint I · Era &amp; Shelf</span>
+              <span class="slip-value" id="hint-1-value">Sealed</span>
+            </li>
+            <li class="hint-slip locked" data-step="2">
+              <span class="slip-index">Hint II · Author</span>
+              <span class="slip-value" id="hint-2-value">Sealed</span>
+            </li>
+            <li class="hint-slip locked" data-step="3">
+              <span class="slip-index">Hint III · Book Title</span>
+              <span class="slip-value" id="hint-3-value">Sealed</span>
+            </li>
+          </ol>
+        </section>
+
+        <!-- End-of-Round Payoff Panel -->
+        <section id="payoff-panel" class="payoff-panel" hidden aria-label="Round summary and character surprise heatmap">
+          <div class="payoff-book-card">
+            <div class="cover-frame" id="cover-frame">
+              <img id="reveal-cover-img" class="reveal-cover" alt="" hidden />
+              <div id="cover-fallback" class="cover-fallback">
+                <span class="cover-fallback-title" id="cover-fallback-title"></span>
+                <span class="cover-fallback-author" id="cover-fallback-author"></span>
+              </div>
+            </div>
+            <div class="reveal-meta">
+              <div class="reveal-eyebrow" id="reveal-eyebrow">PASSAGE COMPLETE</div>
+              <h2 class="reveal-title" id="reveal-title"></h2>
+              <p class="reveal-author" id="reveal-author"></p>
+              <p class="reveal-stats" id="reveal-stats"></p>
+              <div class="reveal-links">
+                <a id="reveal-gutenberg-link" class="btn-outline" href="#" target="_blank" rel="noopener noreferrer">
+                  View on Project Gutenberg ↗
+                </a>
+                <button id="next-round-btn" class="btn-primary" type="button">
+                  Next Passage
+                </button>
+                <button id="payoff-new-game-btn" class="btn-secondary" type="button">
+                  Change Genre
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="heatmap-section">
+            <div class="heatmap-header">
+              <h3 class="section-heading">Character Surprise Heatmap</h3>
+              <div class="heatmap-legend" aria-label="Guess count color legend">
+                <span class="legend-item"><i class="swatch tier-cool"></i>1st</span>
+                <span class="legend-item"><i class="swatch tier-mild"></i>2</span>
+                <span class="legend-item"><i class="swatch tier-warm"></i>3–4</span>
+                <span class="legend-item"><i class="swatch tier-hot"></i>5–8</span>
+                <span class="legend-item"><i class="swatch tier-burn"></i>9+</span>
+              </div>
+            </div>
+            <p id="heatmap-passage" class="heatmap-passage"></p>
+            <p id="verdict-line" class="verdict-line"></p>
+          </div>
+        </section>
+      </section>
+
+      <!-- Right Column: Bell Labs Margin Ledger -->
+      <aside class="margin-ledger" aria-label="Bell Labs Information Theory Margin Ledger">
+        <div class="ledger-header">
+          <span class="ledger-code">BELL SYSTEM TECH. J. · VOL. 30</span>
+          <div class="ledger-header-row">
+            <h2 class="ledger-title">Margin Ledger</h2>
+            <div class="ledger-header-tools">
+              <span class="ledger-n-pill" title="Number of characters you have predicted so far">N = <span id="metric-n">0</span></span>
+              <button
+                id="ledger-help-btn"
+                class="ledger-help-btn"
+                type="button"
+                title="What do these numbers mean?"
+                aria-label="Explain all Margin Ledger metrics"
+              >
+                ?
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ledger-grid">
+          <button type="button" class="ledger-metric ledger-explainable" data-metric="hit-rate" aria-expanded="false">
+            <span class="metric-label">1st-Try Hit Rate (q₁)</span>
+            <span class="metric-value" id="metric-hit-rate">—</span>
+            <span class="metric-sub">Shannon/Betty: 69–79%</span>
+          </button>
+          <button type="button" class="ledger-metric ledger-explainable" data-metric="h-mid" aria-expanded="false">
+            <span class="metric-label">Midpoint Entropy (H<sub>mid</sub>)</span>
+            <span class="metric-value" id="metric-h-mid">—</span>
+            <span class="metric-sub">of H₀ = 4.7549 bits</span>
+          </button>
+          <button type="button" class="ledger-metric ledger-explainable" data-metric="h-upper" aria-expanded="false">
+            <span class="metric-label">Upper Bound (H<sub>upper</sub>)</span>
+            <span class="metric-value" id="metric-h-upper">—</span>
+            <span class="metric-sub">bits / char</span>
+          </button>
+          <button type="button" class="ledger-metric ledger-explainable" data-metric="h-lower" aria-expanded="false">
+            <span class="metric-label">Lower Bound (H<sub>lower</sub>)</span>
+            <span class="metric-value" id="metric-h-lower">—</span>
+            <span class="metric-sub">bits / char</span>
+          </button>
+          <button type="button" class="ledger-metric accent-metric ledger-explainable" data-metric="redundancy" aria-expanded="false">
+            <span class="metric-label">English Redundancy (R)</span>
+            <span class="metric-value" id="metric-redundancy">—</span>
+            <span class="metric-sub">1 − (H<sub>mid</sub> / 4.7549)</span>
+          </button>
+        </div>
+
+        <!-- Visual Benchmark Ruler -->
+        <div
+          class="benchmark-panel ledger-explainable"
+          data-metric="entropy-scale"
+          role="button"
+          tabindex="0"
+          aria-expanded="false"
+        >
+          <div class="benchmark-header">
+            <span>Entropy Scale (bits / char)</span>
+            <span id="benchmark-readout" class="benchmark-readout">Awaiting data</span>
+          </div>
+          <div class="ruler-track" role="img" aria-label="Entropy benchmark comparison scale from 0 to 4.75 bits per character">
+            <div class="betty-band" title="Betty Shannon 1951 benchmark: 0.60–1.30 bits/char">
+              <span class="band-label">Betty ’51 (0.6–1.3)</span>
+            </div>
+            <div class="marker-llm" title="Frontier LLMs: ~0.70 bits/char">
+              <span class="marker-tag">LLM ~0.7</span>
+            </div>
+            <div class="marker-random" title="Uniform Random Guessing: 4.7549 bits/char">
+              <span class="marker-tag">Random 4.75</span>
+            </div>
+            <div id="player-interval" class="player-interval" hidden></div>
+            <div id="player-pin" class="player-pin" hidden></div>
+          </div>
+          <div class="ruler-ticks">
+            <span>0.0</span>
+            <span>1.2</span>
+            <span>2.4</span>
+            <span>3.6</span>
+            <span>4.75</span>
+          </div>
+        </div>
+
+        <!-- Mini Guess-Rank Histogram -->
+        <div
+          class="histogram-panel ledger-explainable"
+          data-metric="rank-distribution"
+          role="button"
+          tabindex="0"
+          aria-expanded="false"
+        >
+          <h3 class="ledger-subheading">Guess-Rank Distribution</h3>
+          <div id="rank-histogram" class="rank-histogram"></div>
+          <p id="stability-note" class="stability-note">
+            Entropy bounds stabilize after N ≥ 5 completed characters.
+          </p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- First-Visit Intro Modal (3-Slide Carousel) -->
+  <div id="intro-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="intro-modal-title">
+    <div class="modal-card">
+      <div class="modal-topbar">
+        <div id="intro-slide-eyebrow" class="lab-plate">SLIDE 1 OF 3 · MURRAY HILL, 1951</div>
+        <button id="intro-close-btn" class="modal-close" type="button" aria-label="Close introduction">
+          &times;
+        </button>
+      </div>
+
+      <h2 id="intro-modal-title" class="sr-only">Welcome to the Large Human Model</h2>
+
+      <div id="intro-carousel" class="intro-carousel">
+        <article class="intro-slide active" data-slide="0">
+          <div class="slide-media">
+            <img
+              src="./assets/intro-slide-1.png"
+              alt="1951 living room desk with an open hardcover book and research notebook"
+              class="slide-image"
+            />
+          </div>
+          <h3 class="slide-heading">The 1951 Living-Room Game</h3>
+          <p class="slide-copy">
+            To measure how predictable printed English really is, Bell Labs pioneer Claude Shannon covered up passages of a book and asked his wife Betty to guess the hidden text—one letter or space at a time.
+          </p>
+        </article>
+
+        <article class="intro-slide" data-slide="1">
+          <div class="slide-media">
+            <img
+              src="./assets/intro-slide-2.png"
+              alt="Bell Labs scientific entropy curves and benchmark scale"
+              class="slide-image"
+            />
+          </div>
+          <h3 class="slide-heading">Measuring Hidden Redundancy</h3>
+          <p class="slide-copy">
+            Every 1st-try hit or surprising miss updates Shannon&rsquo;s real-time Upper and Lower Entropy Bounds in your margin ledger. Because grammar and context narrow what comes next, roughly 75% of printed English is redundant.
+          </p>
+        </article>
+
+        <article class="intro-slide" data-slide="2">
+          <div class="slide-media">
+            <img
+              src="./assets/intro-slide-3.png"
+              alt="Human neural network constellation bridging a classic book and prediction probabilities"
+              class="slide-image"
+            />
+          </div>
+          <h3 class="slide-heading">Your Brain, the Language Model</h3>
+          <p class="slide-copy">
+            Predicting the next symbol given prior context—and minimizing surprise in bits per character—is the exact mathematical objective powering modern LLMs.
+          </p>
+          <div class="modal-rules">
+            <strong>How to play:</strong> Read the warm-up phrase, then type <code>A–Z</code> or <code>Space</code> (or click the keys) to predict each hidden symbol. Punctuation reveals automatically for free.
+          </div>
+        </article>
+      </div>
+
+      <div class="modal-carousel-footer">
+        <div class="footer-left">
+          <button id="intro-prev-btn" class="btn-outline" type="button" disabled>
+            &larr; Back
+          </button>
+          <div class="carousel-dots" role="tablist" aria-label="Introduction slides">
+            <button
+              class="carousel-dot active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-label="Go to slide 1"
+              data-slide-target="0"
+            ></button>
+            <button
+              class="carousel-dot"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-label="Go to slide 2"
+              data-slide-target="1"
+            ></button>
+            <button
+              class="carousel-dot"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-label="Go to slide 3"
+              data-slide-target="2"
+            ></button>
+          </div>
+        </div>
+
+        <div class="footer-right">
+          <button id="intro-skip-btn" class="btn-ghost" type="button">
+            Skip
+          </button>
+          <button id="intro-next-btn" class="btn-primary" type="button">
+            Next &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Margin Ledger Plain-English Field Guide Modal -->
+  <div id="ledger-guide-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="ledger-guide-title">
+    <div class="modal-card guide-modal-card">
+      <div class="modal-topbar">
+        <div class="lab-plate">BELL LABS FIELD GUIDE · PLAIN ENGLISH</div>
+        <button id="ledger-guide-close-btn" class="modal-close" type="button" aria-label="Close ledger guide">
+          &times;
+        </button>
+      </div>
+      <h2 id="ledger-guide-title" class="slide-heading">What Do These Numbers Mean?</h2>
+      <p class="guide-intro">
+        Claude Shannon invented these metrics in 1951 to turn a simple letter-guessing game into a measurement of how predictable English is. You can also click any box in the Margin Ledger for a quick reminder.
+      </p>
+
+      <dl class="guide-list">
+        <div class="guide-item">
+          <dt>1st-Try Hit Rate (q₁)</dt>
+          <dd>How often you nailed the hidden character on your very first guess. Betty Shannon averaged 69–79%—higher means you&rsquo;re reading the author&rsquo;s mind.</dd>
+        </div>
+        <div class="guide-item">
+          <dt>Midpoint Entropy (H<sub>mid</sub>) — Your Score</dt>
+          <dd>Think of <strong>bits per character</strong> as how many yes/no questions it takes on average to narrow down the next letter. <strong>Lower is better:</strong> random guessing takes 4.75 bits, GPT-2 Small scores ~1.15, and Betty Shannon averaged ~0.95.</dd>
+        </div>
+        <div class="guide-item">
+          <dt>Upper &amp; Lower Bounds (H<sub>upper</sub>, H<sub>lower</sub>)</dt>
+          <dd>Because we can&rsquo;t read your brain&rsquo;s exact probabilities, Shannon traps your true score between a cautious ceiling (<strong>Upper</strong>) and an optimistic floor (<strong>Lower</strong>). As you predict more letters, the two bounds tighten around your real score.</dd>
+        </div>
+        <div class="guide-item">
+          <dt>English Redundancy (R)</dt>
+          <dd>How much of the passage you could predict from context alone without seeing it. At <strong>75%</strong> redundancy, 3 out of every 4 letters&rsquo; worth of information is already implied by spelling, grammar, and meaning.</dd>
+        </div>
+        <div class="guide-item">
+          <dt>Entropy Scale</dt>
+          <dd>A visual ruler from <strong>0.0</strong> (perfect foresight) to <strong>4.75</strong> (blind random guessing). The red pin marks your Midpoint score against Betty Shannon&rsquo;s 1951 range and modern LLMs.</dd>
+        </div>
+        <div class="guide-item">
+          <dt>Guess-Rank Distribution</dt>
+          <dd>A tally of how many letters took 1 guess, 2 guesses, 3 guesses, and so on—tall green bars at the top mean low surprise.</dd>
+        </div>
+      </dl>
+
+      <div class="guide-footer">
+        <button id="ledger-guide-done-btn" class="btn-primary" type="button">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Metric Explainer Popover -->
+  <div id="metric-popover" class="metric-popover" hidden role="dialog" aria-labelledby="metric-popover-title">
+    <div class="popover-header">
+      <strong id="metric-popover-title"></strong>
+      <button id="metric-popover-close" class="explainer-close" type="button" aria-label="Close explanation">
+        &times;
+      </button>
+    </div>
+    <p id="metric-popover-body" class="explainer-body"></p>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
