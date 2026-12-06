@@ -23,16 +23,11 @@ import {
 } from './scoreboard.js';
 
 const INTRO_STORAGE_KEY = 'lhm_intro_seen';
-const KEYBOARD_ROWS = [
-  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
-  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
-  ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
-];
-
 const INTRO_EYEBROWS = [
-  'SLIDE 1 OF 3 · MURRAY HILL, 1951',
-  'SLIDE 2 OF 3 · INFORMATION THEORY',
-  'SLIDE 3 OF 3 · 86 BILLION NEURONS',
+  'SLIDE 1 OF 4 · MURRAY HILL, 1951',
+  'SLIDE 2 OF 4 · INFORMATION THEORY',
+  'SLIDE 3 OF 4 · 86 BILLION NEURONS',
+  'SLIDE 4 OF 4 · HOW TO PLAY',
 ];
 
 const METRIC_EXPLAINERS = Object.freeze({
@@ -66,8 +61,15 @@ const METRIC_EXPLAINERS = Object.freeze({
   },
 });
 
+const KEYBOARD_ROWS = [
+  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+  ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+  ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
+];
+
 const appState = {
   view: 'setup',
+  returnView: 'setup',
   selectedGenre: 'random',
   round: null,
   loading: false,
@@ -83,6 +85,7 @@ const appState = {
 
 const els = {
   pageFrame: document.getElementById('page-frame'),
+  siteHomeLink: document.getElementById('site-home-link'),
   newGameBtn: document.getElementById('new-game-btn'),
   setupView: document.getElementById('setup-view'),
   genreGrid: document.getElementById('genre-grid'),
@@ -100,22 +103,23 @@ const els = {
   keyboardRows: document.getElementById('keyboard-rows'),
   unsealHintBtn: document.getElementById('unseal-hint-btn'),
   forfeitBtn: document.getElementById('forfeit-btn'),
-  hint1Value: document.getElementById('hint-1-value'),
-  hint2Value: document.getElementById('hint-2-value'),
-  hint3Value: document.getElementById('hint-3-value'),
-  hintSlips: document.getElementById('hint-slips'),
-  payoffPanel: document.getElementById('payoff-panel'),
+  hintActions: document.getElementById('hint-actions'),
+  coverFrame: document.getElementById('cover-frame'),
   revealCoverImg: document.getElementById('reveal-cover-img'),
   coverFallback: document.getElementById('cover-fallback'),
   coverFallbackTitle: document.getElementById('cover-fallback-title'),
   coverFallbackAuthor: document.getElementById('cover-fallback-author'),
-  revealEyebrow: document.getElementById('reveal-eyebrow'),
-  revealTitle: document.getElementById('reveal-title'),
-  revealAuthor: document.getElementById('reveal-author'),
+  hintTitleSlot: document.getElementById('hint-title-slot'),
+  hintTitleValue: document.getElementById('hint-title-value'),
+  hintAuthorSlot: document.getElementById('hint-author-slot'),
+  hintAuthorValue: document.getElementById('hint-author-value'),
+  hintEraSlot: document.getElementById('hint-era-slot'),
+  hintEraValue: document.getElementById('hint-era-value'),
   revealStats: document.getElementById('reveal-stats'),
   revealGutenbergLink: document.getElementById('reveal-gutenberg-link'),
+  nextBookBar: document.getElementById('next-book-bar'),
   nextRoundBtn: document.getElementById('next-round-btn'),
-  payoffNewGameBtn: document.getElementById('payoff-new-game-btn'),
+  roundSummary: document.getElementById('round-summary'),
   heatmapPassage: document.getElementById('heatmap-passage'),
   verdictLine: document.getElementById('verdict-line'),
   metricN: document.getElementById('metric-n'),
@@ -138,20 +142,14 @@ const els = {
   playerPin: document.getElementById('player-pin'),
   rankHistogram: document.getElementById('rank-histogram'),
   stabilityNote: document.getElementById('stability-note'),
-  introModal: document.getElementById('intro-modal'),
+  introView: document.getElementById('intro-view'),
   introOpenBtn: document.getElementById('intro-open-btn'),
-  introCloseBtn: document.getElementById('intro-close-btn'),
   introSlideEyebrow: document.getElementById('intro-slide-eyebrow'),
   introSlides: Array.from(document.querySelectorAll('.intro-slide')),
   introDots: Array.from(document.querySelectorAll('.carousel-dot')),
   introPrevBtn: document.getElementById('intro-prev-btn'),
-  introSkipBtn: document.getElementById('intro-skip-btn'),
   introNextBtn: document.getElementById('intro-next-btn'),
 };
-
-function isIntroModalOpen() {
-  return !els.introModal.hidden;
-}
 
 function isLedgerGuideOpen() {
   return !els.ledgerGuideModal.hidden;
@@ -229,8 +227,25 @@ function closeLedgerGuideModal() {
   els.ledgerHelpBtn.blur();
 }
 
+function markIntroSeen() {
+  try {
+    localStorage.setItem(INTRO_STORAGE_KEY, 'true');
+  } catch {
+    // Ignore storage restrictions.
+  }
+}
+
+function hasSeenIntro() {
+  try {
+    return localStorage.getItem(INTRO_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
 function setIntroSlide(index) {
-  const clamped = Math.max(0, Math.min(els.introSlides.length - 1, index));
+  const lastIdx = els.introSlides.length - 1;
+  const clamped = Math.max(0, Math.min(lastIdx, index));
   appState.introSlideIndex = clamped;
 
   els.introSlideEyebrow.textContent = INTRO_EYEBROWS[clamped] || INTRO_EYEBROWS[0];
@@ -246,54 +261,67 @@ function setIntroSlide(index) {
   });
 
   els.introPrevBtn.disabled = clamped === 0;
-  const isLast = clamped === els.introSlides.length - 1;
-  els.introSkipBtn.hidden = isLast;
-  els.introNextBtn.textContent = isLast ? 'Begin Experiment' : 'Next \u2192';
+  const isLast = clamped === lastIdx;
+  if (isLast) {
+    els.introNextBtn.textContent =
+      appState.returnView === 'game' && appState.round
+        ? '\u2190 Back to Game'
+        : 'Begin Experiment \u2192';
+  } else {
+    els.introNextBtn.textContent = 'Next \u2192';
+  }
 }
 
-function openIntroModal() {
+function showIntroView(returnView = 'setup') {
   closeMetricPopover();
+  appState.returnView = returnView;
+  appState.view = 'intro';
+  els.introView.hidden = false;
+  els.setupView.hidden = true;
+  els.gameView.hidden = true;
+  els.newGameBtn.hidden = false;
+  els.introOpenBtn.classList.add('is-active');
+  els.introOpenBtn.setAttribute('aria-current', 'page');
+  els.pageFrame.classList.remove('in-game');
+  els.pageFrame.classList.add('in-intro');
+
   setIntroSlide(0);
-  els.introModal.hidden = false;
-  els.introNextBtn.focus();
+  window.scrollTo(0, 0);
 }
 
-function closeIntroModal() {
-  els.introModal.hidden = true;
-  try {
-    localStorage.setItem(INTRO_STORAGE_KEY, 'true');
-  } catch {
-    // Ignore storage restrictions.
+function exitIntroView() {
+  markIntroSeen();
+  if (appState.returnView === 'game' && appState.round) {
+    showGameView();
+  } else {
+    showSetupView();
   }
 }
 
-function initIntroModal() {
-  let seen = false;
-  try {
-    seen = localStorage.getItem(INTRO_STORAGE_KEY) === 'true';
-  } catch {
-    seen = false;
-  }
-
-  if (!seen) {
-    openIntroModal();
-  }
-
-  els.introOpenBtn.addEventListener('click', openIntroModal);
-  els.introCloseBtn.addEventListener('click', closeIntroModal);
-  els.introSkipBtn.addEventListener('click', closeIntroModal);
+function initIntroView() {
+  els.introOpenBtn.addEventListener('click', () => {
+    if (appState.view === 'intro') {
+      els.introOpenBtn.blur();
+      return;
+    }
+    const returnTo = appState.view === 'game' && appState.round ? 'game' : 'setup';
+    showIntroView(returnTo);
+    els.introOpenBtn.blur();
+  });
 
   els.introPrevBtn.addEventListener('click', () => {
     if (appState.introSlideIndex > 0) {
       setIntroSlide(appState.introSlideIndex - 1);
     }
+    els.introPrevBtn.blur();
   });
 
   els.introNextBtn.addEventListener('click', () => {
+    els.introNextBtn.blur();
     if (appState.introSlideIndex < els.introSlides.length - 1) {
       setIntroSlide(appState.introSlideIndex + 1);
     } else {
-      closeIntroModal();
+      exitIntroView();
     }
   });
 
@@ -303,13 +331,8 @@ function initIntroModal() {
       if (Number.isFinite(target)) {
         setIntroSlide(target);
       }
+      dotEl.blur();
     });
-  });
-
-  els.introModal.addEventListener('click', (event) => {
-    if (event.target === els.introModal) {
-      closeIntroModal();
-    }
   });
 }
 
@@ -318,10 +341,13 @@ function showSetupView() {
   appState.loading = false;
   appState.view = 'setup';
   closeMetricPopover();
+  els.introView.hidden = true;
   els.setupView.hidden = false;
   els.gameView.hidden = true;
   els.newGameBtn.hidden = true;
-  els.pageFrame.classList.remove('in-game');
+  els.introOpenBtn.classList.remove('is-active');
+  els.introOpenBtn.removeAttribute('aria-current');
+  els.pageFrame.classList.remove('in-game', 'in-intro');
   els.resumeGameBtn.hidden = !(appState.round && !appState.round.completed);
   renderScoreboard();
 }
@@ -402,9 +428,13 @@ function renderScoreboard() {
 
 function showGameView() {
   appState.view = 'game';
+  els.introView.hidden = true;
   els.setupView.hidden = true;
   els.gameView.hidden = false;
   els.newGameBtn.hidden = false;
+  els.introOpenBtn.classList.remove('is-active');
+  els.introOpenBtn.removeAttribute('aria-current');
+  els.pageFrame.classList.remove('in-intro');
   els.pageFrame.classList.add('in-game');
 }
 
@@ -546,39 +576,130 @@ function renderKeyboard() {
   }
 }
 
+function setHintSlotState(slotEl, valueEl, unlocked, text) {
+  slotEl.classList.toggle('revealed', unlocked);
+  slotEl.classList.toggle('locked', !unlocked);
+  valueEl.textContent = unlocked ? text : '';
+}
+
+function resetHintsCardToLoading() {
+  els.coverFrame.classList.add('is-blurred');
+  els.revealCoverImg.hidden = true;
+  els.revealCoverImg.alt = '';
+  delete els.revealCoverImg.dataset.loadedSrc;
+  els.revealCoverImg.removeAttribute('src');
+  els.coverFallback.hidden = false;
+  els.coverFallbackTitle.textContent = '';
+  els.coverFallbackAuthor.textContent = '';
+
+  setHintSlotState(els.hintTitleSlot, els.hintTitleValue, false, '');
+  setHintSlotState(els.hintAuthorSlot, els.hintAuthorValue, false, '');
+  setHintSlotState(els.hintEraSlot, els.hintEraValue, false, '');
+
+  els.revealStats.hidden = true;
+  els.revealStats.textContent = '';
+  els.revealGutenbergLink.hidden = true;
+  els.revealGutenbergLink.href = '#';
+
+  els.hintActions.hidden = false;
+  els.unsealHintBtn.hidden = false;
+  els.unsealHintBtn.disabled = true;
+  els.unsealHintBtn.textContent = 'Reveal Era & Genre';
+  els.forfeitBtn.disabled = true;
+  els.forfeitBtn.textContent = 'Reveal All';
+}
+
 function renderHints() {
   const round = appState.round;
   if (!round) return;
 
-  const { hintData, hintsRevealed, completed } = round;
-  const slips = els.hintSlips.querySelectorAll('.hint-slip');
+  const { hintData, revealData, hintsRevealed, completed } = round;
+  const showEra = completed || hintsRevealed >= 1;
+  const showAuthor = completed || hintsRevealed >= 2;
+  const showTitle = completed || hintsRevealed >= 3;
+  const isBookFullyRevealed = showTitle;
 
-  const values = [
-    `${hintData.lifespan} · ${hintData.bookshelf}`,
-    hintData.authorFullName,
-    hintData.bookTitle || round.revealData?.title || 'Untitled Work',
-  ];
+  setHintSlotState(
+    els.hintEraSlot,
+    els.hintEraValue,
+    showEra,
+    `${hintData.lifespan} · ${hintData.bookshelf}`
+  );
+  setHintSlotState(
+    els.hintAuthorSlot,
+    els.hintAuthorValue,
+    showAuthor,
+    hintData.authorFullName
+  );
+  setHintSlotState(
+    els.hintTitleSlot,
+    els.hintTitleValue,
+    showTitle,
+    hintData.bookTitle || revealData?.title || 'Untitled Work'
+  );
 
-  slips.forEach((slipEl, idx) => {
-    const unlocked = hintsRevealed >= idx + 1;
-    slipEl.classList.toggle('unlocked', unlocked);
-    slipEl.classList.toggle('locked', !unlocked);
-  });
+  els.coverFrame.classList.toggle('is-blurred', !isBookFullyRevealed);
 
-  els.hint1Value.textContent = hintsRevealed >= 1 ? values[0] : 'Sealed';
-  els.hint2Value.textContent = hintsRevealed >= 2 ? values[1] : 'Sealed';
-  els.hint3Value.textContent = hintsRevealed >= 3 ? values[2] : 'Sealed';
-
-  const numerals = ['I', 'II', 'III'];
-  if (hintsRevealed >= 3 || completed) {
-    els.unsealHintBtn.disabled = true;
-    els.unsealHintBtn.textContent = 'All Hints Unsealed';
+  if (revealData?.coverUrl) {
+    if (els.revealCoverImg.dataset.loadedSrc !== revealData.coverUrl) {
+      els.revealCoverImg.dataset.loadedSrc = revealData.coverUrl;
+      els.revealCoverImg.hidden = false;
+      els.coverFallback.hidden = true;
+      els.revealCoverImg.onerror = () => {
+        els.revealCoverImg.hidden = true;
+        els.coverFallback.hidden = false;
+      };
+      els.revealCoverImg.src = revealData.coverUrl;
+    }
+    els.revealCoverImg.alt = isBookFullyRevealed
+      ? `Book cover for ${revealData.title}`
+      : '';
   } else {
-    els.unsealHintBtn.disabled = false;
-    els.unsealHintBtn.textContent = `Unseal Hint ${numerals[hintsRevealed]}`;
+    els.revealCoverImg.hidden = true;
+    els.revealCoverImg.alt = '';
+    els.coverFallback.hidden = false;
   }
 
-  els.forfeitBtn.disabled = completed;
+  els.coverFallbackTitle.textContent = isBookFullyRevealed ? (revealData?.title || '') : '';
+  els.coverFallbackAuthor.textContent = isBookFullyRevealed ? (revealData?.author || '') : '';
+
+  if (isBookFullyRevealed && revealData) {
+    const statParts = [];
+    if (Number.isFinite(revealData.downloadCount)) {
+      statParts.push(`${revealData.downloadCount.toLocaleString()} downloads`);
+    }
+    if (Number.isFinite(revealData.downloadRank)) {
+      statParts.push(`Catalog rank #${revealData.downloadRank}`);
+    }
+    statParts.push(`Gutenberg #${revealData.gutenbergId}`);
+    els.revealStats.textContent = statParts.join(' · ');
+    els.revealStats.hidden = false;
+
+    els.revealGutenbergLink.href = revealData.gutenbergUrl;
+    els.revealGutenbergLink.hidden = false;
+  } else {
+    els.revealStats.hidden = true;
+    els.revealStats.textContent = '';
+    els.revealGutenbergLink.hidden = true;
+    els.revealGutenbergLink.href = '#';
+  }
+
+  if (completed) {
+    els.hintActions.hidden = true;
+  } else {
+    els.hintActions.hidden = false;
+    const hintLabels = ['Reveal Era & Genre', 'Reveal Author', 'Reveal Title'];
+    if (hintsRevealed >= 3) {
+      els.unsealHintBtn.hidden = true;
+      els.forfeitBtn.textContent = 'Reveal Passage';
+    } else {
+      els.unsealHintBtn.hidden = false;
+      els.unsealHintBtn.disabled = false;
+      els.unsealHintBtn.textContent = hintLabels[hintsRevealed];
+      els.forfeitBtn.textContent = 'Reveal All';
+    }
+    els.forfeitBtn.disabled = false;
+  }
 }
 
 function renderHistogram(metrics) {
@@ -635,9 +756,9 @@ function renderLedger() {
     els.stabilityNote.textContent = 'Entropy bounds stabilize after N ≥ 5 completed characters.';
   } else {
     els.metricHitRate.textContent = `${metrics.firstTryRate.toFixed(1)}%`;
-    els.metricHUpper.textContent = metrics.hUpper.toFixed(2);
-    els.metricHLower.textContent = metrics.hLower.toFixed(2);
-    els.metricHMid.textContent = metrics.hMid.toFixed(2);
+    els.metricHUpper.textContent = `${metrics.hUpper.toFixed(2)} bpc`;
+    els.metricHLower.textContent = `${metrics.hLower.toFixed(2)} bpc`;
+    els.metricHMid.textContent = `${metrics.hMid.toFixed(2)} bpc`;
     els.metricRedundancy.textContent = `${metrics.redundancy.toFixed(1)}%`;
     els.benchmarkReadout.textContent = `You: ${metrics.hMid.toFixed(2)} bits`;
 
@@ -661,53 +782,24 @@ function renderLedger() {
   renderHistogram(metrics);
 }
 
-function renderPayoffPanel() {
+function renderRoundOutcome() {
   const round = appState.round;
   if (!round || !round.completed) {
-    els.payoffPanel.hidden = true;
+    els.passageDisplay.hidden = appState.loading;
+    els.heatmapPassage.hidden = true;
+    els.roundSummary.hidden = true;
     els.keyboardSection.hidden = false;
+    els.nextBookBar.hidden = true;
     return;
   }
 
+  els.passageDisplay.hidden = true;
+  els.heatmapPassage.hidden = false;
+  els.roundSummary.hidden = false;
   els.keyboardSection.hidden = true;
-  els.payoffPanel.hidden = false;
+  els.nextBookBar.hidden = false;
 
-  const { revealData } = round;
-  els.revealEyebrow.textContent = round.forfeited
-    ? 'PASSAGE REVEALED'
-    : 'PASSAGE COMPLETE · BOOK UNSEALED';
-  els.revealTitle.textContent = revealData.title;
-  els.revealAuthor.textContent = `${revealData.author} (${revealData.lifespan})`;
-
-  const statParts = [];
-  if (Number.isFinite(revealData.downloadCount)) {
-    statParts.push(`${revealData.downloadCount.toLocaleString()} downloads`);
-  }
-  if (Number.isFinite(revealData.downloadRank)) {
-    statParts.push(`Catalog rank #${revealData.downloadRank}`);
-  }
-  statParts.push(`Gutenberg #${revealData.gutenbergId}`);
-  els.revealStats.textContent = statParts.join(' · ');
-
-  els.revealGutenbergLink.href = revealData.gutenbergUrl;
-  els.coverFallbackTitle.textContent = revealData.title;
-  els.coverFallbackAuthor.textContent = revealData.author;
-
-  if (revealData.coverUrl) {
-    els.revealCoverImg.hidden = false;
-    els.coverFallback.hidden = true;
-    els.revealCoverImg.alt = `Book cover for ${revealData.title}`;
-    els.revealCoverImg.onerror = () => {
-      els.revealCoverImg.hidden = true;
-      els.coverFallback.hidden = false;
-    };
-    els.revealCoverImg.src = revealData.coverUrl;
-  } else {
-    els.revealCoverImg.hidden = true;
-    els.coverFallback.hidden = false;
-  }
-
-  // Render Character Surprise Heatmap (group non-space chars so words do not wrap mid-word)
+  // Render Character Surprise Heatmap directly on the book page (group non-space chars so words do not wrap mid-word)
   els.heatmapPassage.textContent = '';
   const frag = document.createDocumentFragment();
   let wordWrap = null;
@@ -810,7 +902,7 @@ function renderAll() {
   renderKeyboard();
   renderHints();
   renderLedger();
-  renderPayoffPanel();
+  renderRoundOutcome();
 }
 
 function handleGuess(rawSymbol) {
@@ -851,10 +943,13 @@ async function startNewRound() {
   els.progressCounter.textContent = '0 / 0';
   els.passageLoading.hidden = false;
   els.passageDisplay.hidden = true;
-  els.payoffPanel.hidden = true;
+  els.heatmapPassage.hidden = true;
+  els.roundSummary.hidden = true;
   els.keyboardSection.hidden = false;
+  els.nextBookBar.hidden = true;
   els.loadingStatusText.textContent = `Drawing a ${genreObj.label} passage…`;
   setStatusLine('Loading passage…');
+  resetHintsCardToLoading();
   renderKeyboard();
   renderLedger();
 
@@ -881,10 +976,22 @@ async function startNewRound() {
 }
 
 function bindEvents() {
-  els.newGameBtn.addEventListener('click', showSetupView);
-  els.payoffNewGameBtn.addEventListener('click', showSetupView);
+  els.siteHomeLink.addEventListener('click', (event) => {
+    event.preventDefault();
+    markIntroSeen();
+    showSetupView();
+    els.siteHomeLink.blur();
+  });
+  els.newGameBtn.addEventListener('click', () => {
+    markIntroSeen();
+    showSetupView();
+    els.newGameBtn.blur();
+  });
   els.resumeGameBtn.addEventListener('click', showGameView);
-  els.nextRoundBtn.addEventListener('click', startNewRound);
+  els.nextRoundBtn.addEventListener('click', () => {
+    els.nextRoundBtn.blur();
+    startNewRound();
+  });
   els.clearScoresBtn.addEventListener('click', () => {
     appState.scores = clearScores();
     renderScoreboard();
@@ -947,6 +1054,7 @@ function bindEvents() {
     if (!appState.round) return;
     appState.round = revealNextHint(appState.round);
     renderHints();
+    els.unsealHintBtn.blur();
   });
 
   els.forfeitBtn.addEventListener('click', () => {
@@ -954,15 +1062,26 @@ function bindEvents() {
     appState.round = forfeitRound(appState.round);
     setStatusLine('Book and full passage revealed.', 'status-complete');
     renderAll();
+    els.forfeitBtn.blur();
   });
 
   document.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
 
-    if (isIntroModalOpen()) {
+    if (isLedgerGuideOpen()) {
       if (event.key === 'Escape') {
         event.preventDefault();
-        closeIntroModal();
+        closeLedgerGuideModal();
+      } else if ((event.key === ' ' || event.code === 'Space') && event.target.tagName !== 'BUTTON') {
+        event.preventDefault();
+      }
+      return;
+    }
+
+    if (appState.view === 'intro') {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        exitIntroView();
       } else if (event.key === 'ArrowRight') {
         event.preventDefault();
         if (appState.introSlideIndex < els.introSlides.length - 1) {
@@ -973,18 +1092,6 @@ function bindEvents() {
         if (appState.introSlideIndex > 0) {
           setIntroSlide(appState.introSlideIndex - 1);
         }
-      } else if ((event.key === ' ' || event.code === 'Space') && event.target.tagName !== 'BUTTON') {
-        event.preventDefault();
-      }
-      return;
-    }
-
-    if (isLedgerGuideOpen()) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closeLedgerGuideModal();
-      } else if ((event.key === ' ' || event.code === 'Space') && event.target.tagName !== 'BUTTON') {
-        event.preventDefault();
       }
       return;
     }
@@ -1013,11 +1120,24 @@ function bindEvents() {
 }
 
 function init() {
-  initIntroModal();
+  initIntroView();
   renderGenreGrid();
   buildKeyboard();
   bindEvents();
-  showSetupView();
+
+  const hash = window.location.hash;
+  if (hash === '#intro') {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    showIntroView('setup');
+  } else if (hash === '#play') {
+    markIntroSeen();
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    showSetupView();
+  } else if (!hasSeenIntro()) {
+    showIntroView('setup');
+  } else {
+    showSetupView();
+  }
 }
 
 init();

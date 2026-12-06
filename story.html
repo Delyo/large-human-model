@@ -10,23 +10,26 @@
     href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <div class="page-frame">
     <header class="masthead">
-      <div class="masthead-left">
-        <div class="lab-plate">LHM · BELL LABS ARCHIVE · EST. 1951</div>
-        <h1 class="site-title">Large Human Model</h1>
-        <p class="site-tagline">
-          &ldquo;86 billion neurons. Zero GPUs. Pre-trained on childhood and too many books.&rdquo;
-        </p>
-      </div>
-      <div class="masthead-right">
-        <a href="./index.html" class="btn-outline">
-          &larr; Back to Experiment
+      <nav class="top-nav" aria-label="Primary navigation">
+        <a href="./index.html#intro" class="top-nav-link">Intro</a>
+        <a href="./story.html" class="top-nav-link is-active" aria-current="page">Story</a>
+      </nav>
+      <div class="masthead-bar">
+        <h1 class="site-title">
+          <a href="./index.html#play" class="site-title-link">Large Human Model</a>
+        </h1>
+        <a href="./index.html#play" class="btn-primary masthead-cta">
+          New Game
         </a>
       </div>
+      <p class="site-tagline">
+        &ldquo;86 billion neurons. Zero GPUs. Pre-trained on childhood and too many books.&rdquo;
+      </p>
     </header>
 
     <main class="story-shell">
@@ -264,7 +267,7 @@
         </section>
 
         <div class="story-cta">
-          <a href="./index.html" class="btn-primary story-cta-btn">
+          <a href="./index.html#play" class="btn-primary story-cta-btn">
             Play the 1951 Experiment &rarr;
           </a>
         </div>
