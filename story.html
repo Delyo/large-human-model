@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Story Behind Large Human Model — Shannon's 1951 Experiment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page-frame">
+    <header class="masthead">
+      <div class="masthead-left">
+        <div class="lab-plate">LHM · BELL LABS ARCHIVE · EST. 1951</div>
+        <h1 class="site-title">Large Human Model</h1>
+        <p class="site-tagline">
+          &ldquo;86 billion neurons. Zero GPUs. Pre-trained on childhood and too many books.&rdquo;
+        </p>
+      </div>
+      <div class="masthead-right">
+        <a href="./index.html" class="btn-outline">
+          &larr; Back to Experiment
+        </a>
+      </div>
+    </header>
+
+    <main class="story-shell">
+      <article class="story-article">
+        <header class="story-header">
+          <div class="lab-plate">THE FULL STORY · BELL SYSTEM TECHNICAL JOURNAL · VOL. 30, NO. 1 (JAN. 1951)</div>
+          <h2 class="story-title">The Living-Room Language Model</h2>
+          <p class="story-subtitle">
+            How Claude and Betty Shannon measured the hidden redundancy of printed English with a covered book, a pencil, and an &ldquo;identical twin&rdquo;&mdash;and laid the mathematical foundation of modern AI.
+          </p>
+          <div class="story-meta">
+            <span>~5 min read</span>
+            <span>Murray Hill, NJ &rarr; Modern LLMs</span>
+          </div>
+        </header>
+
+        <figure class="story-figure">
+          <img
+            src="./assets/intro-slide-1.png"
+            alt="1951 mid-century living room desk with an open hardcover novel, sliding masking card, lined pad, and brass lamp"
+            class="story-figure-img"
+          />
+          <figcaption class="story-caption">
+            A covered page, a sliding card, and a lined Bell Labs pad: guessing one hidden character at a time turned ordinary prose into an information-theory instrument.
+          </figcaption>
+        </figure>
+
+        <section class="story-section">
+          <h3>I. Murray Hill, 1951: A Book, a Card, and a Mathematician</h3>
+          <p class="story-lead">
+            In January 1951, <em>The Bell System Technical Journal</em> published an unusual paper by Claude E. Shannon titled &ldquo;Prediction and Entropy of Printed English&rdquo; (Vol. 30, No. 1, pp. 50&ndash;64). Only three years earlier, Shannon had founded information theory with his 1948 landmark monograph, defining information in bits. Using short letter-frequency tables up to eight characters long, he had estimated that printed English carried roughly 2.3 bits of information per character&mdash;meaning it was about 50% redundant. Shannon suspected English was far more predictable than n-gram tables could see, if only a predictor could bring an entire lifetime of grammar, memory, and common sense to bear.
+          </p>
+          <p>
+            To measure that deeper predictability, Shannon replaced statistical lookup tables with a human brain. In the published paper, he refers clinically to &ldquo;the subject.&rdquo; Later historical accounts&mdash;including Jimmy Soni and Rob Goodman&rsquo;s <em>A Mind at Play</em> and James Gleick&rsquo;s <em>The Information</em>&mdash;identify who sat across from him in their Murray Hill living room: his wife and fellow Bell Labs mathematician, <strong>Mary Elizabeth (&ldquo;Betty&rdquo;) Moore Shannon</strong> (1922&ndash;2017).
+          </p>
+          <p>
+            Betty was no casual bystander. A <em>Phi Beta Kappa</em> mathematics graduate of the New Jersey College for Women (now part of Rutgers), she had joined Bell Labs as a &ldquo;human computer,&rdquo; moved into microwave and radar work, and in 1949 co-authored the pioneering Bell Labs memorandum <em>&ldquo;Composing Music by a Stochastic Process&rdquo;</em> with John R. Pierce&mdash;one of the earliest papers on algorithmic music generation. Together, she and Claude turned reading into a measurement apparatus.
+          </p>
+          <p>
+            Their protocol was stripped to essentials: a <strong>27-symbol alphabet</strong> consisting of <code>A&ndash;Z</code> (case-insensitive) plus <code>SPACE</code>, omitting punctuation. If every symbol were equally likely and independent, guessing each letter would require <code>log₂(27) &approx; 4.7549</code> bits. To test real prose, Shannon selected passages from Dumas Malone&rsquo;s Pulitzer-winning biography <em>Jefferson the Virginian</em>&mdash;running 100 short samples of 15 letters each as well as long-range tests with 99 characters of preceding context (<code>N = 100</code>). In informal sessions, he would also pull a Raymond Chandler paperback (<em>Pickup on Noon Street</em>) off the shelf, spelling out <code>A SMALL OBLONG READING LAMP ON THE D...</code> until Betty effortlessly supplied <code>E-S-K</code>.
+          </p>
+        </section>
+
+        <section class="story-section">
+          <h3>II. The Motorcycle Passage &amp; the &ldquo;Identical Twin&rdquo;</h3>
+          <p>
+            Shannon explored two ways to run the game. In his single-guess &ldquo;reduced text&rdquo; method, the subject got one shot at each letter: a right guess became a dash (<code>-</code>), while a miss wrote out the true letter before moving on. On a 129-letter pilot sample, the subject guessed <strong>89 characters correctly on the very first try (69%)</strong>. In the full guess-count method&mdash;the exact protocol you play here in Large Human Model&mdash;the subject kept guessing until finding the true character, while Claude tallied how many tries (<code>1</code> to <code>27</code>) each slot required.
+          </p>
+          <p>
+            Section 3 of the 1951 paper preserves Shannon&rsquo;s most famous 102-symbol specimen, together with the opening tally of guesses it took to uncover it:
+          </p>
+
+          <div class="specimen-box" aria-label="Shannon 1951 motorcycle sample passage and guess counts">
+            <div class="specimen-label">SECTION 3 SPECIMEN · 102 SYMBOLS · 79 FIRST-TRY HITS (77.5%)</div>
+            <div class="specimen-pairs">
+              <span class="spec-pair tier-cool"><span class="spec-ch">T</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">H</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">E</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-hot"><span class="spec-ch">R</span><span class="spec-n">5</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">E</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">&blank;</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-mild"><span class="spec-ch">I</span><span class="spec-n">2</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">S</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">&blank;</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-mild"><span class="spec-ch">N</span><span class="spec-n">2</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">O</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">&blank;</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">R</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-hot"><span class="spec-ch">E</span><span class="spec-n">5</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">V</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">E</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-hot"><span class="spec-ch">R</span><span class="spec-n">7</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">S</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">E</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">&blank;</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">O</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-mild"><span class="spec-ch">N</span><span class="spec-n">2</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">&blank;</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-warm"><span class="spec-ch">A</span><span class="spec-n">3</span></span>
+              <span class="spec-pair tier-mild"><span class="spec-ch">&blank;</span><span class="spec-n">2</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">M</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-mild"><span class="spec-ch">O</span><span class="spec-n">2</span></span>
+              <span class="spec-pair tier-mild"><span class="spec-ch">T</span><span class="spec-n">2</span></span>
+              <span class="spec-pair tier-hot"><span class="spec-ch">O</span><span class="spec-n">7</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">R</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">C</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">Y</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">C</span><span class="spec-n">1</span></span>
+              <span class="spec-pair tier-warm"><span class="spec-ch">L</span><span class="spec-n">4</span></span>
+              <span class="spec-pair tier-cool"><span class="spec-ch">E</span><span class="spec-n">1</span></span>
+            </div>
+            <p class="specimen-rest">
+              Full sentence (102 symbols): <em>&ldquo;THERE IS NO REVERSE ON A MOTORCYCLE A FRIEND OF MINE FOUND THIS OUT RATHER DRAMATICALLY THE OTHER DAY&rdquo;</em> &mdash; 79 guessed on 1st try (77.5%), 8 on 2nd (7.8%), 3 on 3rd (2.9%), 2 on 4th (2.0%), 2 on 5th (2.0%), and 8 taking more than 5 tries (7.8%).
+            </p>
+          </div>
+
+          <p>
+            Look at what happens inside that sequence: once the topic clicks (<code>MOTOR</code> &rarr; <code>C-Y-C-L-E</code>), strings of effortless <code>1</code>s pour out, interrupted only by rare semantic pivots like <code>REVERSE</code> or <code>MOTORCYCLE</code>. But why does a list of guess counts measure the information content of the English sentence itself? Shannon explained it with a striking thought experiment: an <strong>identical twin</strong>.
+          </p>
+
+          <blockquote class="story-quote">
+            &ldquo;It is possible, at least in principle, to recover the first line from the second. To accomplish this we need an identical twin of the individual who produced the sequence. The twin (who must be mathematically, not just biologically, identical) will respond in the same way when faced with the same problem... To put this another way, the reduced text can be considered to be an encoded form of the original, the result of passing the original text through a reversible transducer.&rdquo;
+            <cite>&mdash; Claude E. Shannon, <em>Bell System Technical Journal</em>, Jan. 1951</cite>
+          </blockquote>
+
+          <p>
+            If you hand Betty&rsquo;s mathematical twin nothing except the stream of guess numbers <code>1, 1, 1, 5, 1...</code>, the twin can replay the exact same ranked guesses at each position and reconstruct the entire book passage without losing a single character. Compression and prediction are two faces of the same coin.
+          </p>
+        </section>
+
+        <section class="story-section">
+          <h3>III. Why Two Bounds? The Math Behind Your Margin Ledger</h3>
+          <p>
+            Why couldn&rsquo;t Shannon simply print a single exact entropy number? Computing exact 100-character conditional entropy would require knowing the true probability of all 27 letters after every possible 99-character prefix&mdash;and there are <code>27⁹⁹</code> prefixes, vastly more than atoms in the observable universe. Nor can an experimenter read floating-point probabilities directly out of a human mind.
+          </p>
+          <p>
+            Instead, Shannon proved a sandwich theorem using only the observed guess-rank proportions <code>q₁, q₂, ..., q₂₇</code>:
+          </p>
+          <ul class="story-list">
+            <li>
+              <strong>Upper Bound (<code>H<sub>upper</sub></code>):</strong> Because the twin can reconstruct the passage losslessly from the guess numbers, the true entropy of English cannot exceed the entropy of that guess-number stream. Treating each guess count independently gives a rock-solid ceiling that holds even when the human predictor makes mistakes.
+            </li>
+            <li>
+              <strong>Lower Bound (<code>H<sub>lower</sub></code>):</strong> To establish a floor, Shannon assumed an &ldquo;ideal predictor&rdquo; who always guesses symbols in descending order of true probability, then derived the lowest-entropy probability staircase consistent with the observed hit rates.
+            </li>
+          </ul>
+          <p>
+            When Shannon plugged Betty&rsquo;s 100-character context runs into those two formulas, the numbers fell dramatically below his 1948 estimate of 2.3 bits/char. True printed English entropy landed between <strong>0.6 and 1.3 bits/char</strong>&mdash;roughly <strong>1.0 bit per character</strong>, raising the redundancy of English from ~50% to <strong>~75%</strong>. Put in modern terms, perplexity (<code>2<sup>H</sup></code>) dropped from 27 equally likely choices down to an effective branching factor of just <strong>two choices per letter</strong>.
+          </p>
+        </section>
+
+        <section class="story-section">
+          <h3>IV. Seventy Years to Catch Betty</h3>
+
+          <figure class="story-figure">
+            <img
+              src="./assets/intro-slide-3.png"
+              alt="Open hardcover book with neural constellation feeding into geometric prediction probability bars"
+              class="story-figure-img"
+            />
+            <figcaption class="story-caption">
+              From 86 billion biological neurons in a 1951 living room to modern autoregressive Transformers optimizing bits per symbol.
+            </figcaption>
+          </figure>
+
+          <p>
+            For decades, Shannon&rsquo;s 1951 living-room benchmark stood out of reach for machines. In 1955, N. G. Burton and J. C. R. Licklider used human prediction tests to show that statistical constraints in prose stretch across clauses of 32 characters and beyond. In 1978, Thomas Cover and Roger King replaced ordinal guessing with proportional Kelly gambling&mdash;asking subjects to wager capital across letters&mdash;narrowing human English entropy tightly around ~1.3 bits/symbol.
+          </p>
+          <p>
+            When IBM researchers led by Peter Brown scaled statistical n-gram modeling to 583 million words in 1992, their machine upper bound still sat at <strong>1.75 bits/char</strong>&mdash;trailing Betty Shannon by nearly three-quarters of a bit per letter. It took nearly <strong>70 years</strong>, until the arrival of deep neural networks and Transformers in 2019 (<em>Transformer-XL</em> and OpenAI&rsquo;s <em>GPT-2</em>), for machines to step cleanly inside Betty&rsquo;s 0.6&ndash;1.3 bit band.
+          </p>
+
+          <div class="timeline-wrap">
+            <table class="timeline-table">
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>Predictor / Study</th>
+                  <th>Bits / Char</th>
+                  <th>Milestone</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1948</td>
+                  <td>Shannon (8-letter n-grams)</td>
+                  <td>~2.30 bpc</td>
+                  <td>Baseline ~50% English redundancy</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td>1951</td>
+                  <td><strong>Betty Shannon (100-char human)</strong></td>
+                  <td><strong>0.60&ndash;1.30 bpc</strong></td>
+                  <td><strong>~75% redundancy; PPL &approx; 2 choices/char</strong></td>
+                </tr>
+                <tr>
+                  <td>1955</td>
+                  <td>Burton &amp; Licklider (Human)</td>
+                  <td>&mdash;</td>
+                  <td>Proved dependencies span ~32+ chars</td>
+                </tr>
+                <tr>
+                  <td>1978</td>
+                  <td>Cover &amp; King (Kelly Gambling)</td>
+                  <td>~1.30 bpc</td>
+                  <td>Extracted explicit human probabilities</td>
+                </tr>
+                <tr>
+                  <td>1992</td>
+                  <td>IBM Brown et al. (583M-word trigram)</td>
+                  <td>1.75 bpc</td>
+                  <td>Half a billion words still trailed Betty</td>
+                </tr>
+                <tr>
+                  <td>2015</td>
+                  <td>Char-RNN / LSTM</td>
+                  <td>~1.45 bpc</td>
+                  <td>Neural character models enter the race</td>
+                </tr>
+                <tr>
+                  <td>2019</td>
+                  <td>GPT-2 (124M&ndash;1.5B) &amp; Transformer-XL</td>
+                  <td>~0.98&ndash;1.15 bpc</td>
+                  <td>Machines match Betty ~70 years later</td>
+                </tr>
+                <tr>
+                  <td>2023&ndash;24</td>
+                  <td>LLMZip (LLaMA-7B) &amp; DeepMind Compression</td>
+                  <td>~0.71 bpc</td>
+                  <td>Next-token prediction = universal compression</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            Every modern autoregressive Large Language Model&mdash;whether GPT, Claude, Llama, or Gemini&mdash;trains on literally Shannon&rsquo;s 1951 objective: given prior context, assign probabilities to what comes next. Minimizing cross-entropy training loss is mathematically identical to tightening the upper bound on bits per symbol. And as DeepMind&rsquo;s 2024 paper <em>&ldquo;Language Modeling Is Compression&rdquo;</em> demonstrated by compressing images and audio with a text-trained Transformer, squeezing out the last fractions of a bit forces a predictor to build a genuine internal model of grammar, facts, causality, and human intent.
+          </p>
+          <p>
+            Betty Shannon proved that in a quiet New Jersey living room seventy-five years ago&mdash;with zero GPUs, one pencil, and a covered book.
+          </p>
+        </section>
+
+        <section class="story-refs">
+          <h3 class="section-heading">References &amp; Further Reading</h3>
+          <ul>
+            <li>C. E. Shannon, &ldquo;Prediction and Entropy of Printed English,&rdquo; <em>Bell System Technical Journal</em>, Vol. 30, No. 1, Jan. 1951, pp. 50&ndash;64.</li>
+            <li>N. G. Burton &amp; J. C. R. Licklider, &ldquo;Long-Range Constraints in the Statistical Structure of Printed English,&rdquo; <em>American Journal of Psychology</em>, Vol. 68, No. 4, 1955.</li>
+            <li>T. M. Cover &amp; R. C. King, &ldquo;A Convergent Gambling Estimate of the Entropy of English,&rdquo; <em>IEEE Transactions on Information Theory</em>, Vol. IT-24, No. 4, 1978.</li>
+            <li>P. F. Brown et al., &ldquo;An Estimate of an Upper Bound for the Entropy of English,&rdquo; <em>Computational Linguistics</em>, Vol. 18, No. 1, 1992.</li>
+            <li>A. Radford et al., &ldquo;Language Models are Unsupervised Multitask Learners&rdquo; (GPT-2), OpenAI, 2019; Z. Dai et al., <em>Transformer-XL</em>, 2019.</li>
+            <li>C. S. K. Valmeekam et al., &ldquo;LLMZip: Lossless Text Compression using Large Language Models,&rdquo; 2023; G. Del&eacute;tang et al., &ldquo;Language Modeling Is Compression,&rdquo; ICLR 2024.</li>
+            <li>J. Soni &amp; R. Goodman, <em>A Mind at Play: How Claude Shannon Invented the Information Age</em> (2017); J. Gleick, <em>The Information</em> (2011).</li>
+          </ul>
+        </section>
+
+        <div class="story-cta">
+          <a href="./index.html" class="btn-primary story-cta-btn">
+            Play the 1951 Experiment &rarr;
+          </a>
+        </div>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

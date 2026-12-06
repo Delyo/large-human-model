@@ -4,7 +4,7 @@
 
 import { H0, computeShannonMetrics, getSurpriseLevel } from './entropy.js';
 import { GENRES } from './fallbackCorpus.js';
-import { fetchGutenbergRound } from './gutenberg.js';
+import { fetchGutenbergRound } from './gutenberg.js?v=2';
 import {
   createRoundState,
   forfeitRound,
