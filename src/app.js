@@ -243,6 +243,10 @@ function hasSeenIntro() {
   }
 }
 
+function canResumeActiveRound() {
+  return Boolean(appState.returnView === 'game' && appState.round && !appState.round.completed);
+}
+
 function setIntroSlide(index) {
   const lastIdx = els.introSlides.length - 1;
   const clamped = Math.max(0, Math.min(lastIdx, index));
@@ -263,10 +267,9 @@ function setIntroSlide(index) {
   els.introPrevBtn.disabled = clamped === 0;
   const isLast = clamped === lastIdx;
   if (isLast) {
-    els.introNextBtn.textContent =
-      appState.returnView === 'game' && appState.round
-        ? '\u2190 Back to Game'
-        : 'Begin Experiment \u2192';
+    els.introNextBtn.textContent = canResumeActiveRound()
+      ? 'Resume Game \u2192'
+      : 'Begin Experiment \u2192';
   } else {
     els.introNextBtn.textContent = 'Next \u2192';
   }
@@ -291,7 +294,7 @@ function showIntroView(returnView = 'setup') {
 
 function exitIntroView() {
   markIntroSeen();
-  if (appState.returnView === 'game' && appState.round) {
+  if (canResumeActiveRound()) {
     showGameView();
   } else {
     showSetupView();
@@ -304,7 +307,10 @@ function initIntroView() {
       els.introOpenBtn.blur();
       return;
     }
-    const returnTo = appState.view === 'game' && appState.round ? 'game' : 'setup';
+    const returnTo =
+      appState.view === 'game' && appState.round && !appState.round.completed
+        ? 'game'
+        : 'setup';
     showIntroView(returnTo);
     els.introOpenBtn.blur();
   });
